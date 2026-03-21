@@ -2,7 +2,7 @@ FROM rust:slim AS build
 WORKDIR /usr/src/app
 COPY . .
 
-RUN echo "[build]\nopt-level=\"z\"\nlto = true\nrustflags = [\"-C\", \"target-cpu=native\"]" >> ./Cargo.toml
+RUN echo "\n[profile.release]\nstrip = true\nopt-level=\"z\"\nlto = true\ncodegen-units = 1" >> ./Cargo.toml
 RUN rustup target add x86_64-unknown-linux-musl
 RUN cargo build --release --target x86_64-unknown-linux-musl
 
