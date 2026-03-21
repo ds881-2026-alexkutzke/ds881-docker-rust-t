@@ -1,8 +1,13 @@
-FROM rust:slim
+FROM rust:slim AS build
 WORKDIR /usr/src/app
 COPY . .
 
-RUN cargo build --release
+RUN rustup target add x86_64-unknown-linux-musl
+RUN cargo build --release --target x86_64-unknown-linux-musl
+
+FROM alpine:latest
+WORKDIR /usr/src/app
+COPY --from=build /usr/src/app/target/x86_64-unknown-linux-musl/release/calculadora_api .
 
 EXPOSE 8080
-CMD ["./target/release/calculadora_api"]
+CMD ["./calculadora_api"]
