@@ -6,6 +6,7 @@
 4. (commit 4d0e7e5) Adiciona configurações para o compilador do Cargo [15.1MB | 4.31MB]
 5. (commit ca9a325) Adiciona uma stage com base alpine:latest pra comprimir o binário gerado com UPX [13.6MB | 4.11MB]
 6. (commit 5af6af7) Corrige as configurações para o compilador do Cargo [13.1MB | 3.89MB]
+7. (commit e9d6149) Substitui slitaz-base por scratch e altera a flag --best para --ultra-brute do UPX [797kB | 384kB]
 
 ```
 IMAGE          ID             DISK USAGE   CONTENT SIZE   EXTRA
@@ -15,6 +16,7 @@ calc-mafer:3   9814be048cd6       15.1MB         4.31MB    U
 calc-mafer:4   c80db69226ad       15.1MB         4.31MB    U
 calc-mafer:5   3dacd50dd1ae       13.6MB         4.11MB    U
 calc-mafer:6   8f9d88dfe6f4       13.1MB         3.89MB    U
+calc-mafer:7   bc99b2ab3733        797kB          384kB    U
 ```
 
 # Referências
