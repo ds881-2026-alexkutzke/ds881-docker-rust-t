@@ -10,9 +10,9 @@ FROM alpine:latest AS compress
 WORKDIR /usr/src/app
 RUN apk add upx
 COPY --from=build /usr/src/app/target/x86_64-unknown-linux-musl/release/calculadora_api .
-RUN upx --best --lzma ./calculadora_api -o ./mafer-final
+RUN upx --ultra-brute --lzma ./calculadora_api -o ./mafer-final
 
-FROM slitaz/slitaz-base:2.19
+FROM scratch
 WORKDIR /usr/src/app
 COPY --from=compress /usr/src/app/mafer-final .
 
