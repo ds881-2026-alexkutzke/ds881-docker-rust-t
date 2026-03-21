@@ -5,7 +5,7 @@ COPY . .
 RUN rustup target add x86_64-unknown-linux-musl
 RUN cargo build --release --target x86_64-unknown-linux-musl
 
-FROM alpine:latest
+FROM slitaz/slitaz-base:2.19
 WORKDIR /usr/src/app
 COPY --from=build /usr/src/app/target/x86_64-unknown-linux-musl/release/calculadora_api .
 
