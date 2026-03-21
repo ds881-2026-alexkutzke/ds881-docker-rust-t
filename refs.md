@@ -1,3 +1,20 @@
+# Versões
+
+1. (commit 9f32714) Apenas uma stage que compilava a source e rodava o projeto [1.48GB | 377MB]
+2. (commit ca5940f) Separa a compilação da execução em uma nova stage com base alpine:latest [15.7MB | 4.67MB]
+3. (commit a16ba51) Troca a base da execução de alpine por slitaz-base [15.1MB | 4.31MB]
+4. (commit 4d0e7e5) Adiciona configurações para o compilador do Cargo [15.1MB | 4.31MB]
+5. (commit ca9a325) Adiciona uma stage com base alpine:latest pra comprimir o binário gerado com UPX [13.6MB | 4.11MB]
+
+```
+IMAGE          ID             DISK USAGE   CONTENT SIZE   EXTRA
+calc-mafer:1   5d612c212d4d       1.48GB          377MB    U
+calc-mafer:2   7bbe4c6bdcf4       15.7MB         4.67MB    U
+calc-mafer:3   9814be048cd6       15.1MB         4.31MB    U
+calc-mafer:4   c80db69226ad       15.1MB         4.31MB    U
+calc-mafer:5   3dacd50dd1ae       13.6MB         4.11MB    U
+```
+
 # Referências
 
 ## Otimizando Rust (geral)
