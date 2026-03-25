@@ -8,3 +8,9 @@ axum = "0.7"
 tokio = { version = "1", features = ["full"] }
 serde = { version = "1.0", features = ["derive"] }
 gethostname = "0.4"
+
+[profile.release]
+strip = true      # Remove símbolos de debug e tabelas de símbolos
+opt-level = "z"   # Otimiza focado em tamanho de binário (em vez de "3" que é velocidade)
+lto = true        # Link Time Optimization (analisa o código todo para remover o que não usa)
+codegen-units = 1 # Melhora a otimização ao custo de um build mais lento
