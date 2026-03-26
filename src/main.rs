@@ -1,39 +1,53 @@
-use axum::{routing::post, Json, Router};
-use serde::{Deserialize, Serialize};
-use gethostname::gethostname;
-use std::net::SocketAddr;
+use tiny_http::{Server, Response, Method};
+use nanoserde::{DeJson, SerJson};
+use std::env;
 
-#[derive(Deserialize)]
+#[derive(DeJson)]
 struct CalcReq {
     operador: String,
-    op1: f64,
-    op2: f64,
+    op1: f32,
+    op2: f32,
 }
 
-#[derive(Serialize)]
+#[derive(SerJson)]
 struct CalcRes {
     container_host: String,
-    resultado: f64,
+    resultado: f32,
 }
 
-async fn calcular(Json(payload): Json<CalcReq>) -> Json<CalcRes> {
-    let res = match payload.operador.as_str() {
-        "soma" => payload.op1 + payload.op2,
-        "subtracao" => payload.op1 - payload.op2,
-        "multiplicacao" => payload.op1 * payload.op2,
-        "divisao" => if payload.op2 != 0.0 { payload.op1 / payload.op2 } else { 0.0 },
-        _ => 0.0,
-    };
+fn main() {
+    // Escutando na porta 8080 conforme definido anteriormente [cite: 47]
+    let server = Server::http("0.0.0.0:8080").unwrap();
+    let host = env::var("HOSTNAME").unwrap_or_else(|_| "docker-container".into());
 
-    let host = gethostname().into_string().unwrap_or_default();
-    Json(CalcRes { container_host: host, resultado: res })
-}
+    for mut request in server.incoming_requests() {
+        if let (&Method::Post, "/calcular") = (request.method(), request.url()) {
+            let mut content = String::new();
+            if request.as_reader().read_to_string(&mut content).is_ok() {
+                // nanoserde é muito mais leve que o serde_json padrão
+                if let Ok(payload) = CalcReq::deserialize_json(&content) {
+                    let res = match payload.operador.as_str() {
+                        "soma" => payload.op1 + payload.op2,
+                        "subtracao" => payload.op1 - payload.op2,
+                        "multiplicacao" => payload.op1 * payload.op2,
+                        "divisao" => if payload.op2 != 0.0 { payload.op1 / payload.op2 } else { 0.0 },
+                        _ => 0.0,
+                    };
 
-#[tokio::main]
-async fn main() {
-    let app = Router::new().route("/calcular", post(calcular));
-    let addr = SocketAddr::from(([0, 0, 0, 0], 8080));
-    let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
-    
-    axum::serve(listener, app).await.unwrap();
+                    let response_data = CalcRes { 
+                        container_host: host.clone(), 
+                        resultado: res 
+                    };
+                    
+                    let json = SerJson::serialize_json(&response_data);
+                    let response = Response::from_string(json).with_header(
+                        tiny_http::Header::from_bytes(&b"Content-Type"[..], &b"application/json"[..]).unwrap()
+                    );
+                    let _ = request.respond(response);
+                    continue;
+                }
+            }
+        }
+        let _ = request.respond(Response::from_string("Not Found").with_status_code(404));
+    }
 }
