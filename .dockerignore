@@ -3,3 +3,4 @@ Dockerfile
 .gitignore
 peterson-build.sh
 README.md
+*.md
